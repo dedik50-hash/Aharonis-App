@@ -32,6 +32,12 @@
       --border: #e6e2d8;
       --danger: #dc2626;
       --danger-soft: #fef2f2;
+      --tile-unsel-bg: #fee2e2;
+      --tile-unsel-border: #fca5a5;
+      --tile-unsel-text: #991b1b;
+      --tile-checked-bg: #e2e8f0;
+      --tile-checked-border: #cbd5e1;
+      --tile-checked-text: #64748b;
       --radius-sm: 10px;
       --radius-md: 14px;
       --radius-lg: 18px;
@@ -306,12 +312,15 @@
     }
 
     .cat-title {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 800;
       color: var(--primary);
-      margin: 16px 4px 7px;
+      margin: 16px 4px 8px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid var(--border);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
     }
 
@@ -330,6 +339,106 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    /* רשת 3 אריחים בכל שורה לתצוגת קניות */
+    .shop-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .shop-tile {
+      border-radius: var(--radius-md);
+      padding: 10px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 92px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+    .shop-tile:active {
+      transform: scale(0.97);
+    }
+
+    /* אריח שלא סומן - רקע אדום */
+    .shop-tile.unselected {
+      background: var(--tile-unsel-bg);
+      border: 1.5px solid var(--tile-unsel-border);
+      color: var(--tile-unsel-text);
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.1);
+    }
+    .shop-tile.unselected:hover {
+      background: #fecaca;
+      border-color: #f87171;
+    }
+
+    /* אריח אחרי לחיצה (מסומן) - מאופר */
+    .shop-tile.checked-frosted {
+      background: linear-gradient(145deg, rgba(226, 232, 240, 0.86) 0%, rgba(241, 245, 249, 0.78) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1.5px dashed var(--tile-checked-border);
+      color: var(--tile-checked-text);
+      opacity: 0.78;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .shop-tile.checked-frosted .tile-name {
+      text-decoration: line-through;
+      color: var(--tile-checked-text);
+    }
+
+    .tile-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .tile-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .tile-qty {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.65);
+      color: inherit;
+    }
+
+    .tile-footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      padding-top: 4px;
+    }
+
+    .tile-action-btn {
+      background: rgba(255, 255, 255, 0.55);
+      border: none;
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: inherit;
+      line-height: 1;
+    }
+    .tile-action-btn:hover {
+      background: rgba(255, 255, 255, 0.9);
     }
 
     .item {
@@ -386,15 +495,6 @@
     .item-text {
       font-size: 1rem;
       font-weight: 600;
-    }
-    .qty-badge {
-      background: #f3f1eb;
-      color: #334155;
-      font-size: 0.78rem;
-      padding: 2px 8px;
-      border-radius: 8px;
-      font-weight: 700;
-      border: 1px solid #e5e1d6;
     }
     .meta-row {
       display: flex;
@@ -1022,7 +1122,7 @@
 
     <div class="section-header" id="shop-actions-bar">
       <span style="font-size:0.86rem; color:var(--muted); font-weight:700;" id="shop-counter">0 פריטים לקנייה</span>
-      <button class="clear-btn hidden" id="clear-done-btn" onclick="clearCompletedShopping()">🗑️ נקה פריטים שנקנו</button>
+      <button class="clear-btn hidden" id="clear-done-btn" onclick="clearCompletedShopping()">🗑️ נקה פריטים שסומנו</button>
     </div>
 
     <div id="shopping-container"></div>
@@ -2340,6 +2440,24 @@
     });
   }
 
+  function buildShoppingTileHtml(item, cat, isChecked) {
+    const stateClass = isChecked ? "checked-frosted" : "unselected";
+    const nextState = !isChecked;
+    return `
+      <div class="shop-tile ${stateClass}" onclick="toggleItem('shopping_list', '${item.id}', ${nextState})">
+        <div class="tile-main">
+          <span class="tile-name">${escapeHtml(item.name)}</span>
+          ${item.qty ? '<span class="tile-qty">' + escapeHtml(item.qty) + '</span>' : ''}
+        </div>
+        <div class="tile-footer" onclick="event.stopPropagation()">
+          <button type="button" class="tile-action-btn" title="שנה קטגוריה" onclick="openEditCategoryModal('${item.id}')">🏷️</button>
+          ${!isChecked ? `<button type="button" class="tile-action-btn" title="שמור במועדפים" onclick="saveAsFavorite('${escapeAttr(item.name)}', '${escapeAttr(item.qty || '')}', '${escapeAttr(cat)}')">⭐</button>` : ''}
+          <button type="button" class="tile-action-btn" title="מחק פריט" onclick="deleteItem('shopping_list', '${item.id}')">✕</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderShopping() {
     const container = document.getElementById('shopping-container');
     container.innerHTML = "";
@@ -2348,7 +2466,7 @@
     const activeItems = filtered.filter(i => !i.completed);
     const doneItems = filtered.filter(i => i.completed);
 
-    document.getElementById('shop-counter').innerText = activeItems.length + " פריטים לקנייה";
+    document.getElementById('shop-counter').innerText = activeItems.length + " פריטים לקנייה (" + doneItems.length + " סומנו)";
     document.getElementById('clear-done-btn').classList.toggle('hidden', doneItems.length === 0);
 
     if (filtered.length === 0) {
@@ -2356,83 +2474,69 @@
       return;
     }
 
-    const grouped = {};
+    const groupedActive = {};
     activeItems.forEach(item => {
       let cat = isPharmacyItem(item) ? "טואלטיקה" : canonicalizeCategory(item.category || "כללי");
       if (currentShopList === "home" && cat === "כללי") {
         cat = "גינון";
       }
-      if (!grouped[cat]) grouped[cat] = [];
-      grouped[cat].push(item);
+      if (!groupedActive[cat]) groupedActive[cat] = [];
+      groupedActive[cat].push(item);
     });
 
-    const sortedCats = [
-      ...categorySelectOrder.filter(c => grouped[c]),
-      ...Object.keys(grouped).filter(c => !categorySelectOrder.includes(c))
+    const sortedActiveCats = [
+      ...categorySelectOrder.filter(c => groupedActive[c]),
+      ...Object.keys(groupedActive).filter(c => !categorySelectOrder.includes(c))
     ];
 
-    sortedCats.forEach(cat => {
+    sortedActiveCats.forEach(cat => {
       const header = document.createElement('div');
       header.className = "cat-title";
-      header.innerHTML = (categoryIcons[cat] || '📦') + " " + escapeHtml(cat) + " (" + grouped[cat].length + ")";
+      header.innerHTML = `<span>${categoryIcons[cat] || '📦'} ${escapeHtml(cat)}</span><span>(${groupedActive[cat].length})</span>`;
       container.appendChild(header);
 
-      const listDiv = document.createElement('div');
-      listDiv.className = "list";
-      grouped[cat].forEach(item => {
-        const div = document.createElement('div');
-        div.className = "item";
-        div.innerHTML = `
-          <div class="item-left" onclick="toggleItem('shopping_list', '${item.id}', true)">
-            <input type="checkbox" class="checkbox" onclick="event.stopPropagation(); toggleItem('shopping_list', '${item.id}', this.checked)">
-            <div class="item-main">
-              <div class="item-title-row">
-                <span class="item-text">${escapeHtml(item.name)}</span>
-                ${item.qty ? '<span class="qty-badge">' + escapeHtml(item.qty) + '</span>' : ''}
-              </div>
-            </div>
-          </div>
-          <div class="actions">
-            <button class="icon-btn" title="שנה קטגוריה" onclick="openEditCategoryModal('${item.id}')">🏷️</button>
-            <button class="icon-btn" title="שמור במועדפים" onclick="saveAsFavorite('${escapeAttr(item.name)}', '${escapeAttr(item.qty || '')}', '${escapeAttr(cat)}')">⭐</button>
-            <button class="icon-btn del-btn" title="מחק פריט" onclick="deleteItem('shopping_list', '${item.id}')">✕</button>
-          </div>
-        `;
-        listDiv.appendChild(div);
-      });
-      container.appendChild(listDiv);
+      const gridDiv = document.createElement('div');
+      gridDiv.className = "shop-tiles-grid";
+      gridDiv.innerHTML = groupedActive[cat].map(item => buildShoppingTileHtml(item, cat, false)).join('');
+      container.appendChild(gridDiv);
     });
 
     if (doneItems.length > 0) {
-      const doneHeader = document.createElement('div');
-      doneHeader.className = "cat-title";
-      doneHeader.style.color = "var(--muted)";
-      doneHeader.innerHTML = "✔️ כבר בעגלה (" + doneItems.length + ")";
-      container.appendChild(doneHeader);
+      const doneSectionTitle = document.createElement('div');
+      doneSectionTitle.className = "cat-title";
+      doneSectionTitle.style.color = "var(--muted)";
+      doneSectionTitle.innerHTML = `<span>✔️ שורה של פריטים שסומנו (מאופרים)</span><span>(${doneItems.length})</span>`;
+      container.appendChild(doneSectionTitle);
 
-      const doneList = document.createElement('div');
-      doneList.className = "list";
+      const groupedDone = {};
       doneItems.forEach(item => {
-        const div = document.createElement('div');
-        div.className = "item done";
-        div.innerHTML = `
-          <div class="item-left" onclick="toggleItem('shopping_list', '${item.id}', false)">
-            <input type="checkbox" class="checkbox" checked onclick="event.stopPropagation(); toggleItem('shopping_list', '${item.id}', this.checked)">
-            <div class="item-main">
-              <div class="item-title-row">
-                <span class="item-text" style="text-decoration:line-through;">${escapeHtml(item.name)}</span>
-                ${item.qty ? '<span class="qty-badge">' + escapeHtml(item.qty) + '</span>' : ''}
-              </div>
-            </div>
-          </div>
-          <div class="actions">
-            <button class="icon-btn" title="שנה קטגוריה" onclick="openEditCategoryModal('${item.id}')">🏷️</button>
-            <button class="icon-btn del-btn" title="מחק פריט" onclick="deleteItem('shopping_list', '${item.id}')">✕</button>
-          </div>
-        `;
-        doneList.appendChild(div);
+        let cat = isPharmacyItem(item) ? "טואלטיקה" : canonicalizeCategory(item.category || "כללי");
+        if (currentShopList === "home" && cat === "כללי") {
+          cat = "גינון";
+        }
+        if (!groupedDone[cat]) groupedDone[cat] = [];
+        groupedDone[cat].push(item);
       });
-      container.appendChild(doneList);
+
+      const sortedDoneCats = [
+        ...categorySelectOrder.filter(c => groupedDone[c]),
+        ...Object.keys(groupedDone).filter(c => !categorySelectOrder.includes(c))
+      ];
+
+      sortedDoneCats.forEach(cat => {
+        const subHeader = document.createElement('div');
+        subHeader.className = "cat-title";
+        subHeader.style.color = "var(--muted)";
+        subHeader.style.marginTop = "10px";
+        subHeader.style.fontSize = "0.84rem";
+        subHeader.innerHTML = `<span>${categoryIcons[cat] || '📦'} ${escapeHtml(cat)}</span><span>(${groupedDone[cat].length})</span>`;
+        container.appendChild(subHeader);
+
+        const doneGrid = document.createElement('div');
+        doneGrid.className = "shop-tiles-grid";
+        doneGrid.innerHTML = groupedDone[cat].map(item => buildShoppingTileHtml(item, cat, true)).join('');
+        container.appendChild(doneGrid);
+      });
     }
   }
 
