@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - dev
+      - Dev
 
 jobs:
   build_and_deploy:
