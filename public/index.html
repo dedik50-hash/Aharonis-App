@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0f766e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230d9488'/%3E%3Cpath d='M256 112L96 248h48v152h224V248h48L256 112zm-32 232l-56-56 22-22 34 34 86-86 22 22-108 108z' fill='%23ffffff'/%3E%3C/svg%3E">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230d9488'/%3E%3Cpath d='M256 112L96 248h48v152h224V248h48L256 112zm-32 232l-56-56 22-22 34 34 86-86 22 22-108 108z' fill='%23ffffff'/%3E%3C/svg%3E">
   
@@ -17,90 +20,172 @@
 
   <style>
     :root {
-      --primary: #0d9488;
-      --primary-dark: #0f766e;
-      --bg: #f1f5f9;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #e6f4f1;
+      --accent: #0284c7;
+      --bg: #f6f4ef;
       --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #ef4444;
+      --card-subtle: #faf9f6;
+      --text: #1c242b;
+      --muted: #5c6873;
+      --border: #e6e2d8;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 3px rgba(28, 36, 43, 0.05);
+      --shadow-md: 0 6px 18px rgba(28, 36, 43, 0.07);
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-    
+
+    * {
+      box-sizing: border-box;
+      font-family: "Heebo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
     header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: white;
-      padding: calc(14px + env(safe-area-inset-top)) 14px 14px;
+      background: linear-gradient(135deg, #0f766e 0%, #149186 100%);
+      color: #ffffff;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      box-shadow: 0 3px 12px rgba(15, 118, 110, 0.18);
     }
-    header h1 { margin: 0; font-size: 1.02rem; font-weight: 700; line-height: 1.25; }
-    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
     .profile-btn {
-      font-size: 0.76rem;
-      background: rgba(255,255,255,0.22);
-      color: white;
-      border: 1px solid rgba(255,255,255,0.35);
-      padding: 4px 9px;
-      border-radius: 20px;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      padding: 5px 11px;
+      border-radius: 999px;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
+      transition: background-color 0.15s ease;
     }
-    .sync-pill { font-size: 0.72rem; background: rgba(255,255,255,0.18); padding: 4px 8px; border-radius: 20px; white-space: nowrap; }
+    .profile-btn:hover { background: rgba(255, 255, 255, 0.28); }
 
-    .container { max-width: 900px; margin: 0 auto; padding: 14px; }
+    .sync-pill {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
 
-    .chips-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; scrollbar-width: none; }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 14px 20px;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
     .chips-row::-webkit-scrollbar { display: none; }
+
     .chip {
-      background: white;
+      background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 14px;
-      border-radius: 20px;
+      padding: 8px 15px;
+      border-radius: 999px;
       font-size: 0.88rem;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
     }
-    .chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .chip:hover { border-color: #cbd5e1; }
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22);
+    }
 
-    .assignee-picker { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .assignee-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-left: 4px; }
+    .assignee-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .assignee-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-left: 4px;
+    }
     .pick-chip {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      background: var(--card-subtle);
+      border: 1px solid #d6d3c9;
       color: var(--text);
-      padding: 6px 12px;
-      border-radius: 16px;
+      padding: 6px 13px;
+      border-radius: 999px;
       font-size: 0.84rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       user-select: none;
+      transition: all 0.15s ease;
     }
-    .pick-chip.selected { background: #0ea5e9; color: white; border-color: #0284c7; }
+    .pick-chip.selected {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
 
     .input-card {
       background: var(--card);
-      padding: 14px;
-      border-radius: 14px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      padding: 15px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
       margin-bottom: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
     .input-card.compact-collapsed {
-      padding: 11px 14px;
+      padding: 12px 14px;
       gap: 0;
     }
     .input-card.expanded-fullscreen {
@@ -116,72 +201,91 @@
       flex: 1;
       min-height: 220px;
     }
+
     .card-header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
+
     .expand-toggle-btn {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
       color: var(--text);
-      padding: 5px 10px;
-      border-radius: 8px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     input, select, textarea {
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 0.94rem;
+      padding: 11px 13px;
+      border: 1px solid #d6d3c9;
+      border-radius: 12px;
+      font-size: 0.95rem;
       outline: none;
-      background: #f8fafc;
+      background: var(--card-subtle);
       color: var(--text);
       width: 100%;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: white; }
-    select.auto-matched { border-color: var(--primary); background: #f0fdfa; }
-    .grow { flex: 1; min-width: 140px; }
-    .qty-input { width: 95px; }
-    
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+    select.auto-matched {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .grow { flex: 1; min-width: 150px; }
+    .qty-input { width: 98px; }
+
     button.btn-primary {
       background: var(--primary);
-      color: white;
+      color: #ffffff;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 11px 18px;
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s ease, background-color 0.1s ease;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.2);
     }
-    button.btn-primary:active {
-      transform: scale(0.96);
-      background: var(--primary-dark);
-    }
+    button.btn-primary:hover { background: var(--primary-hover); }
+    button.btn-primary:active { transform: scale(0.97); }
+
     button.btn-secondary {
-      background: #e2e8f0;
+      background: #ece9e0;
       color: var(--text);
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 11px 14px;
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
+      transition: background-color 0.15s ease;
     }
+    button.btn-secondary:hover { background: #e1ddd2; }
 
     .import-btn-label {
       background: #e0f2fe;
       color: #0369a1;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 0.86rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       text-align: center;
       flex: 1;
@@ -189,53 +293,142 @@
       border: 1px solid #bae6fd;
     }
     .import-btn-label.file-btn {
-      background: #f0fdfa;
-      color: #0f766e;
+      background: var(--primary-soft);
+      color: var(--primary);
       border-color: #99f6e4;
     }
 
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 2px 8px;
+    }
+
     .cat-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin: 14px 4px 6px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 16px 4px 7px;
       display: flex;
       align-items: center;
       gap: 6px;
     }
-    .clear-btn { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 
-    .list { display: flex; flex-direction: column; gap: 8px; }
+    .clear-btn {
+      background: var(--danger-soft);
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .item {
       background: var(--card);
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      box-shadow: var(--shadow-sm);
       border-right: 4px solid transparent;
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
     }
+    .item:hover { border-color: #d6d3c9; }
     .item.urgent { border-right-color: var(--danger); }
-    .item.done { opacity: 0.6; }
-    .item.done .item-text { text-decoration: line-through; color: var(--muted); }
-    .item-left { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; }
-    .checkbox { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
-    .item-main { display: flex; flex-direction: column; gap: 4px; }
-    .item-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .item-text { font-size: 1rem; font-weight: 500; }
-    .qty-badge { background: #f1f5f9; color: #334155; font-size: 0.78rem; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
-    .meta-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-    
-    .badge { font-size: 0.74rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+    .item.done {
+      opacity: 0.65;
+      background: var(--card-subtle);
+    }
+    .item.done .item-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .checkbox {
+      width: 21px;
+      height: 21px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .item-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .item-text {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .qty-badge {
+      background: #f3f1eb;
+      color: #334155;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      border: 1px solid #e5e1d6;
+    }
+    .meta-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
     .badge-person { background: #e0f2fe; color: #0369a1; }
     .badge-urgent { background: #fee2e2; color: #b91c1c; }
     .badge-date { background: #f1f5f9; color: #475569; }
 
-    .actions { display: flex; align-items: center; gap: 2px; }
-    .icon-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; padding: 6px; border-radius: 8px; color: var(--muted); }
-    .icon-btn:hover { background: #f1f5f9; }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 1.05rem;
+      cursor: pointer;
+      padding: 7px;
+      border-radius: 9px;
+      color: var(--muted);
+      transition: background-color 0.15s ease;
+    }
+    .icon-btn:hover { background: #f3f1eb; }
     .wa-btn { color: #15803d; }
     .wa-btn:hover { background: #dcfce7; }
     .del-btn { color: var(--danger); }
@@ -251,91 +444,103 @@
       padding: 16px;
     }
 
-    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+    .fav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
     .fav-card {
-      background: white;
-      padding: 12px;
-      border-radius: 12px;
+      background: var(--card);
+      padding: 13px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
     }
-    .fav-top { display: flex; justify-content: space-between; align-items: flex-start; }
-    .fav-name { font-weight: 600; font-size: 0.95rem; }
-    .fav-cat { font-size: 0.75rem; color: var(--muted); }
+    .fav-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .fav-name { font-weight: 700; font-size: 0.95rem; }
+    .fav-cat { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
     .fav-add {
-      background: #ccfbf1;
-      color: var(--primary-dark);
-      border: none;
-      padding: 7px;
-      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #b8e4dc;
+      padding: 8px;
+      border-radius: 10px;
       font-weight: 700;
       font-size: 0.85rem;
       cursor: pointer;
       width: 100%;
     }
+    .fav-add:hover { background: #d3ede8; }
 
     .recipe-accordion-cat {
-      background: white;
-      border-radius: 14px;
+      background: var(--card);
+      border-radius: var(--radius-md);
       border: 1px solid var(--border);
       margin-bottom: 10px;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: var(--shadow-sm);
     }
     .recipe-accordion-header {
       padding: 14px 16px;
       font-size: 1rem;
       font-weight: 700;
-      color: var(--primary-dark);
-      background: #f8fafc;
+      color: var(--primary);
+      background: var(--card-subtle);
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
       user-select: none;
     }
-    .recipe-accordion-header:hover { background: #f1f5f9; }
+    .recipe-accordion-header:hover { background: #f3f1eb; }
     .recipe-accordion-body {
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       border-top: 1px solid var(--border);
     }
     .recipe-card {
-      background: #f8fafc;
-      padding: 14px;
-      border-radius: 10px;
+      background: var(--card-subtle);
+      padding: 13px 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      transition: 0.15s;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
-    .recipe-card:hover { background: #f1f5f9; border-color: var(--primary); }
-    .recipe-card-title { font-size: 1.02rem; font-weight: 700; color: var(--text); }
-    
+    .recipe-card:hover {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+    .recipe-card-title { font-size: 1rem; font-weight: 700; color: var(--text); }
+
     .recipe-open-btn {
-      background: #ccfbf1;
-      color: var(--primary-dark);
-      border: 1px solid #5eead4;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #99e2d6;
       width: 36px;
       height: 36px;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
-      font-weight: bold;
+      font-size: 1.1rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: 0.1s;
+      flex-shrink: 0;
     }
-    .recipe-open-btn:active { transform: scale(0.92); background: #99f6e4; }
 
     #recipe-fullscreen-modal {
       position: fixed;
@@ -357,24 +562,24 @@
       padding-bottom: 12px;
     }
     .back-btn {
-      background: white;
+      background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 8px 14px;
-      border-radius: 20px;
+      border-radius: 999px;
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      box-shadow: var(--shadow-sm);
       white-space: nowrap;
     }
     .fullscreen-actions { display: flex; gap: 6px; align-items: center; }
     .font-size-btn {
-      background: white;
+      background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 8px 11px;
-      border-radius: 20px;
+      border-radius: 999px;
       font-weight: 700;
       font-size: 0.82rem;
       cursor: pointer;
@@ -382,59 +587,69 @@
     }
     .fullscreen-cat-badge {
       display: inline-block;
-      background: #ccfbf1;
-      color: var(--primary-dark);
+      background: var(--primary-soft);
+      color: var(--primary);
       font-size: 0.82rem;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 12px;
+      padding: 4px 11px;
+      border-radius: 999px;
       margin-bottom: 8px;
       align-self: flex-start;
     }
-    .fullscreen-title { font-size: 1.45rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 14px; }
+    .fullscreen-title {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
     .fullscreen-content {
-      background: white;
-      padding: 22px;
-      border-radius: 16px;
+      background: var(--card);
+      padding: 20px;
+      border-radius: var(--radius-lg);
       border: 1px solid var(--border);
       font-size: 1.15rem;
       line-height: 1.8;
       white-space: pre-line;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
     }
-    .fullscreen-content strong { color: var(--primary-dark); font-weight: 700; display: block; margin-top: 10px; }
+    .fullscreen-content strong {
+      color: var(--primary);
+      font-weight: 800;
+      display: block;
+      margin-top: 10px;
+    }
 
     .edit-recipe-card {
-      background: white;
+      background: var(--card);
       padding: 18px;
-      border-radius: 16px;
+      border-radius: var(--radius-lg);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      box-shadow: var(--shadow-md);
     }
 
     .meal-day-card {
-      background: white;
-      border-radius: 14px;
+      background: var(--card);
+      border-radius: var(--radius-md);
       border: 1px solid var(--border);
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
     .meal-day-card.shabbat-highlight {
-      border-color: #0d9488;
-      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.12);
+      border-color: #14b8a6;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.1);
     }
     .meal-day-title {
       font-weight: 800;
       font-size: 1rem;
-      color: var(--primary-dark);
+      color: var(--primary);
       border-bottom: 1px solid var(--border);
       padding-bottom: 6px;
       display: flex;
@@ -442,9 +657,9 @@
       align-items: center;
     }
     .meal-slot-box {
-      background: #f8fafc;
+      background: var(--card-subtle);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px;
       display: flex;
       flex-direction: column;
@@ -458,7 +673,7 @@
       flex-wrap: wrap;
     }
     .meal-slot-label {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--text);
     }
@@ -466,9 +681,9 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: white;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid #d6d3c9;
+      border-radius: 10px;
       padding: 6px 8px;
       flex-wrap: wrap;
     }
@@ -477,20 +692,20 @@
       flex: 1;
       min-width: 130px;
       padding: 7px 9px;
-      border: 1px solid #e2e8f0;
-      border-radius: 7px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
       font-size: 0.9rem;
-      background: #f8fafc;
+      background: var(--card-subtle);
     }
     .dish-recipe-select {
       width: auto;
       min-width: 120px;
       max-width: 170px;
       padding: 7px 8px;
-      border: 1px solid #e2e8f0;
-      border-radius: 7px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
       font-size: 0.82rem;
-      background: #f8fafc;
+      background: var(--card-subtle);
     }
     .mini-add-btn {
       background: #e0f2fe;
@@ -503,22 +718,22 @@
       cursor: pointer;
     }
     .meal-shop-btn {
-      background: #ccfbf1;
-      color: var(--primary-dark);
+      background: var(--primary-soft);
+      color: var(--primary);
       border: none;
-      padding: 5px 9px;
+      padding: 5px 10px;
       border-radius: 8px;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
     .meal-confirm-bar {
-      background: white;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-md);
       padding: 14px;
       margin-top: 14px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      box-shadow: var(--shadow-md);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -526,9 +741,9 @@
     .meal-summary-list {
       font-size: 0.86rem;
       color: var(--text);
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 10px;
+      background: var(--card-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -536,11 +751,11 @@
     }
 
     .school-table-wrap {
-      background: white;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-md);
       overflow-x: auto;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      box-shadow: var(--shadow-sm);
     }
     .school-table {
       width: 100%;
@@ -555,8 +770,8 @@
       text-align: right;
     }
     .school-table th {
-      background: #f0fdfa;
-      color: var(--primary-dark);
+      background: var(--primary-soft);
+      color: var(--primary);
       font-weight: 800;
       position: sticky;
       top: 0;
@@ -564,7 +779,7 @@
     .school-child-cell {
       font-weight: 800;
       color: var(--text);
-      background: #f8fafc;
+      background: var(--card-subtle);
       white-space: nowrap;
       width: 82px;
     }
@@ -581,16 +796,16 @@
     .school-item-input {
       padding: 6px 8px;
       font-size: 0.84rem;
-      border-radius: 7px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #d6d3c9;
+      background: #ffffff;
     }
     .school-add-btn {
-      background: #ccfbf1;
-      color: var(--primary-dark);
+      background: var(--primary-soft);
+      color: var(--primary);
       border: none;
-      border-radius: 7px;
-      padding: 4px 8px;
+      border-radius: 8px;
+      padding: 5px 8px;
       font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
@@ -598,17 +813,63 @@
     }
 
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: white;
-      border-top: 1px solid var(--border); display: flex; padding-bottom: env(safe-area-inset-bottom); z-index: 30;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+      z-index: 30;
+      box-shadow: 0 -4px 16px rgba(28, 36, 43, 0.06);
     }
     .nav-item {
-      flex: 1; padding: 10px 4px; text-align: center; color: var(--muted); font-size: 0.75rem; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      flex: 1;
+      padding: 8px 4px;
+      border-radius: 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: color 0.15s ease, background-color 0.15s ease;
     }
-    .nav-item span.icon { font-size: 1.2rem; }
-    .nav-item.active { color: var(--primary); }
+    .nav-item span.icon { font-size: 1.18rem; line-height: 1.1; }
+    .nav-item.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
     .hidden { display: none !important; }
-    .empty-state { text-align: center; color: var(--muted); padding: 32px 16px; font-size: 0.95rem; }
-    .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--text); cursor: pointer; background: #f8fafc; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; user-select: none; }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 34px 16px;
+      font-size: 0.95rem;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      background: var(--card-subtle);
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid #d6d3c9;
+      user-select: none;
+    }
   </style>
 </head>
 <body>
@@ -639,7 +900,7 @@
   </div>
 
   <div id="fs-edit-mode" class="edit-recipe-card hidden">
-    <div style="font-weight:700; font-size:1.05rem; color:var(--primary-dark);">✏️ עריכת מתכון</div>
+    <div style="font-weight:700; font-size:1.05rem; color:var(--primary);">✏️ עריכת מתכון</div>
     <div>
       <label style="font-size:0.82rem; font-weight:600; color:var(--muted); display:block; margin-bottom:4px;">שם המתכון</label>
       <input type="text" id="edit-recipe-title" placeholder="שם המתכון">
@@ -671,7 +932,7 @@
 
 <div class="modal-backdrop hidden" id="edit-task-modal" onclick="if(event.target===this) closeEditTaskModal()">
   <div class="modal-card" style="background:white; border-radius:18px; padding:20px; width:100%; max-width:400px; margin:auto; display:flex; flex-direction:column; gap:12px;">
-    <div style="font-size:1.08rem; font-weight:700; color:var(--primary-dark);">✏️ עריכת משימה</div>
+    <div style="font-size:1.08rem; font-weight:700; color:var(--primary);">✏️ עריכת משימה</div>
     <input type="text" id="edit-task-title" placeholder="שם המשימה" onkeydown="if(event.key==='Enter') saveEditedTask()">
     <div class="assignee-picker" id="edit-task-assignee-picker">
       <span class="assignee-label">אחראים:</span>
@@ -700,7 +961,7 @@
   <div class="modal-card" style="background:white; border-radius:18px; padding:20px; width:100%; max-width:360px; margin:auto;">
     <div style="font-size:1.08rem; font-weight:700; margin-bottom:4px;">🏷️ שינוי קטגוריה לפריט</div>
     <div id="edit-cat-item-name" style="font-size:0.9rem; color:var(--muted); margin-bottom:6px;"></div>
-    <div style="font-size:0.78rem; color:var(--primary-dark); margin-bottom:12px;">💡 הבחירה תישמר בזיכרון המשפחתי לפעמים הבאות</div>
+    <div style="font-size:0.78rem; color:var(--primary); margin-bottom:12px;">💡 הבחירה תישמר בזיכרון המשפחתי לפעמים הבאות</div>
     <select id="edit-cat-select" style="margin-bottom:16px;"></select>
     <div class="row" style="justify-content:flex-end;">
       <button class="btn-secondary" onclick="closeEditCategoryModal()">ביטול</button>
@@ -714,12 +975,12 @@
     <div style="font-size:1.1rem; font-weight:700; margin-bottom:6px;">מי משתמש במכשיר הזה?</div>
     <div style="font-size:0.85rem; color:var(--muted); margin-bottom:16px;">הגדרת משתמש לתצוגת משימות</div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#f8fafc; font-weight:600; cursor:pointer;" onclick="selectUserProfile('עודד')">עודד</button>
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#f8fafc; font-weight:600; cursor:pointer;" onclick="selectUserProfile('מיה')">מיה</button>
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#f8fafc; font-weight:600; cursor:pointer;" onclick="selectUserProfile('טליה')">טליה</button>
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#f8fafc; font-weight:600; cursor:pointer;" onclick="selectUserProfile('דוד')">דוד</button>
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#f8fafc; font-weight:600; cursor:pointer;" onclick="selectUserProfile('יאיר')">יאיר</button>
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#f8fafc; font-weight:600; cursor:pointer;" onclick="selectUserProfile('')">ללא סינון</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('עודד')">עודד</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('מיה')">מיה</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('טליה')">טליה</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('דוד')">דוד</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('יאיר')">יאיר</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('')">ללא סינון</button>
     </div>
     <button class="btn-primary" style="width:100%;" onclick="closeProfileModal()">סגור</button>
   </div>
@@ -748,6 +1009,7 @@
           <option value="יבשים ומזווה">🍝 יבשים ומזווה</option>
           <option value="חטיפים">🥨 חטיפים</option>
           <option value="טואלטיקה">🧼 טואלטיקה</option>
+          <option value="ניקיון">🧹 ניקיון</option>
           <option value="אלכוהול">🍷 אלכוהול</option>
           <option value="גינון">🌱 גינון</option>
           <option value="ריהוט">🛋️ ריהוט</option>
@@ -759,7 +1021,7 @@
     </div>
 
     <div class="section-header" id="shop-actions-bar">
-      <span style="font-size:0.85rem; color:var(--muted);" id="shop-counter">0 פריטים</span>
+      <span style="font-size:0.86rem; color:var(--muted); font-weight:700;" id="shop-counter">0 פריטים לקנייה</span>
       <button class="clear-btn hidden" id="clear-done-btn" onclick="clearCompletedShopping()">🗑️ נקה פריטים שנקנו</button>
     </div>
 
@@ -783,6 +1045,7 @@
           <option value="יבשים ומזווה">🍝 יבשים ומזווה</option>
           <option value="חטיפים">🥨 חטיפים</option>
           <option value="טואלטיקה">🧼 טואלטיקה</option>
+          <option value="ניקיון">🧹 ניקיון</option>
           <option value="אלכוהול">🍷 אלכוהול</option>
           <option value="גינון">🌱 גינון</option>
           <option value="ריהוט">🛋️ ריהוט</option>
@@ -813,7 +1076,7 @@
             <input type="file" accept=".txt,.md,.csv,text/plain" style="display:none;" onchange="handleRecipeFileUpload(event)">
           </label>
         </div>
-        <div id="ocr-status" style="font-size:0.8rem; color:var(--primary-dark); font-weight:600; text-align:center;" class="hidden">מעבד ומנקה טקסט... ⏳</div>
+        <div id="ocr-status" style="font-size:0.8rem; color:var(--primary); font-weight:600; text-align:center;" class="hidden">מעבד ומנקה טקסט... ⏳</div>
 
         <input type="text" id="recipe-title-input" placeholder="שם המתכון (מתמלא אוטומטית מהשורה הראשונה)">
         <textarea id="raw-recipe-text" rows="5" placeholder="הדבק כאן את תוכן המתכון או ייבא מתמונה/קובץ..."></textarea>
@@ -885,7 +1148,7 @@
     </div>
 
     <div class="section-header" id="tasks-actions-bar">
-      <span style="font-size:0.85rem; color:var(--muted);" id="tasks-counter">0 משימות פתוחות</span>
+      <span style="font-size:0.86rem; color:var(--muted); font-weight:700;" id="tasks-counter">0 משימות פתוחות</span>
       <button class="clear-btn hidden" id="clear-done-tasks-btn" onclick="clearCompletedTasks()">🗑️ נקה משימות שהושלמו</button>
     </div>
 
@@ -956,6 +1219,7 @@
     "יבשים ומזווה",
     "חטיפים",
     "טואלטיקה",
+    "ניקיון",
     "אלכוהול",
     "גינון",
     "ריהוט",
@@ -998,6 +1262,7 @@
     "יבשים ומזווה": "🍝",
     "חטיפים": "🥨",
     "טואלטיקה": "🧼",
+    "ניקיון": "🧹",
     "אלכוהול": "🍷",
     "גינון": "🌱",
     "ריהוט": "🛋️",
@@ -1020,7 +1285,7 @@
     if (listType === "pharm") return "טואלטיקה";
     if (!cat) return "כללי";
     const trimmed = cat.trim();
-    if (trimmed === "ניקיון וטואלטיקה" || trimmed === "ניקיון" || trimmed === "פארם") return "טואלטיקה";
+    if (trimmed === "ניקיון וטואלטיקה" || trimmed === "פארם") return "טואלטיקה";
     if (trimmed === "גינה") return "גינון";
     if (trimmed === "מוצרים קפואים" || trimmed === "מקפיא") return "קפואים";
     return categoryIcons[trimmed] ? trimmed : "כללי";
@@ -1070,7 +1335,8 @@
     "קפואים": ["קפוא", "קפואה", "קפואים", "גלידה", "גלידות", "ארטיק", "קרטיב", "שניצל תירס", "נאגטס", "צ'יפס קפוא", "בצק עלים", "בצק פילו", "מלאווח", "ג'חנון", "אפונה קפואה", "אדממה", "פירות יער קפואים", "בורקס קפוא", "פיצה קפואה", "קובה קפואה", "קרח"],
     "יבשים ומזווה": ["פסטה", "ספגטי", "פתיתים", "אורז", "קוסקוס", "קמח", "סוכר", "מלח", "שמן", "טחינה", "רסק", "שימורים", "טונה", "תבלין", "קפה", "תה", "שוקולד", "דבש", "סילאן", "קורנפלקס", "קינמון", "שמרים", "חומוס", "עדשים", "שעועית", "רוטב", "סולת", "שיבולת שועל", "גרנולה"],
     "חטיפים": ["חטיף", "צ'יפס", "במבה", "ביסלי", "אפרופו", "דוריטוס", "פופקורן", "פיצוחים", "בוטנים", "שקדים", "אגוזים", "גרעינים", "וופלים", "חטיף אנרגיה", "קרקר", "טורטיה צ'יפס"],
-    "טואלטיקה": ["סבון", "שמפו", "מרכך", "משחת שיניים", "מברשת שיניים", "דאודורנט", "נייר טואלט", "מגבונים", "נוזל כלים", "טבליות למדיח", "אבקת כביסה", "מרכך כביסה", "ג'ל כביסה", "שקיות אשפה", "אקונומיקה", "ספוג", "מסיר שומנים", "מטליות", "נייר סופג", "קרם גוף", "קרם ידיים", "תחליב רחצה", "פארם", "טואלטיקה"],
+    "טואלטיקה": ["סבון", "שמפו", "מרכך שיער", "משחת שיניים", "מברשת שיניים", "דאודורנט", "נייר טואלט", "מגבונים", "קרם גוף", "קרם ידיים", "תחליב רחצה", "פארם", "טואלטיקה"],
+    "ניקיון": ["ניקיון", "נוזל כלים", "סבון כלים", "טבליות למדיח", "אבקת כביסה", "מרכך כביסה", "ג'ל כביסה", "שקיות אשפה", "אקונומיקה", "ספוג", "סקוטץ", "מסיר שומנים", "מסיר אבנית", "מטליות", "נייר סופג", "נוזל רצפות", "מגב"],
     "אלכוהול": ["בירה", "יין", "וויסקי", "וודקה", "ג'ין", "רום", "טקילה", "ערק", "ליקר", "אפרול", "פרוסקו", "שמפניה", "קוניאק", "ברנדי", "קמפרי", "ורמוט"],
     "גינון": ["עציץ", "אדנית", "אדמה", "תערובת שתילה", "דשן", "קומפוסט", "זרעים", "שתיל", "טפטפת", "טפטפות", "צינור השקיה", "ממטרה", "מזמרה", "מגרפה", "את חפירה", "דשא", "הדברה", "רשת הצללה", "ברז השקיה"],
     "ריהוט": ["שולחן", "כיסא", "כיסאות", "ספה", "כורסה", "ארון", "שידה", "מדף", "מדפים", "מיטה", "מזרן", "מנורה", "אהיל", "שטיח", "וילון", "מראה", "ספסל", "הדום", "כוננית"],
@@ -1589,7 +1855,7 @@
 
     confirmContainer.innerHTML = `
       <div class="meal-confirm-bar">
-        <div style="font-weight:800; font-size:0.95rem; color:var(--primary-dark);">✅ אישור מנות שנבחרו</div>
+        <div style="font-weight:800; font-size:0.95rem; color:var(--primary);">✅ אישור מנות שנבחרו</div>
         <div class="meal-summary-list">${linesHtml}</div>
         <div class="row" style="justify-content:flex-end;">
           <button type="button" class="btn-primary" onclick="confirmAndSaveMeals()">✅ אשר והכנס לרשימה</button>
@@ -2118,7 +2384,7 @@
         div.className = "item";
         div.innerHTML = `
           <div class="item-left" onclick="toggleItem('shopping_list', '${item.id}', true)">
-            <input type="checkbox" class="checkbox">
+            <input type="checkbox" class="checkbox" onclick="event.stopPropagation(); toggleItem('shopping_list', '${item.id}', this.checked)">
             <div class="item-main">
               <div class="item-title-row">
                 <span class="item-text">${escapeHtml(item.name)}</span>
@@ -2129,7 +2395,7 @@
           <div class="actions">
             <button class="icon-btn" title="שנה קטגוריה" onclick="openEditCategoryModal('${item.id}')">🏷️</button>
             <button class="icon-btn" title="שמור במועדפים" onclick="saveAsFavorite('${escapeAttr(item.name)}', '${escapeAttr(item.qty || '')}', '${escapeAttr(cat)}')">⭐</button>
-            <button class="icon-btn del-btn" onclick="deleteItem('shopping_list', '${item.id}')">✕</button>
+            <button class="icon-btn del-btn" title="מחק פריט" onclick="deleteItem('shopping_list', '${item.id}')">✕</button>
           </div>
         `;
         listDiv.appendChild(div);
@@ -2140,7 +2406,7 @@
     if (doneItems.length > 0) {
       const doneHeader = document.createElement('div');
       doneHeader.className = "cat-title";
-      doneHeader.style.color = "#64748b";
+      doneHeader.style.color = "var(--muted)";
       doneHeader.innerHTML = "✔️ כבר בעגלה (" + doneItems.length + ")";
       container.appendChild(doneHeader);
 
@@ -2151,7 +2417,7 @@
         div.className = "item done";
         div.innerHTML = `
           <div class="item-left" onclick="toggleItem('shopping_list', '${item.id}', false)">
-            <input type="checkbox" class="checkbox" checked>
+            <input type="checkbox" class="checkbox" checked onclick="event.stopPropagation(); toggleItem('shopping_list', '${item.id}', this.checked)">
             <div class="item-main">
               <div class="item-title-row">
                 <span class="item-text" style="text-decoration:line-through;">${escapeHtml(item.name)}</span>
@@ -2161,7 +2427,7 @@
           </div>
           <div class="actions">
             <button class="icon-btn" title="שנה קטגוריה" onclick="openEditCategoryModal('${item.id}')">🏷️</button>
-            <button class="icon-btn del-btn" onclick="deleteItem('shopping_list', '${item.id}')">✕</button>
+            <button class="icon-btn del-btn" title="מחק פריט" onclick="deleteItem('shopping_list', '${item.id}')">✕</button>
           </div>
         `;
         doneList.appendChild(div);
@@ -2255,7 +2521,7 @@
     if (doneTasks.length > 0) {
       const doneHeader = document.createElement('div');
       doneHeader.className = "cat-title";
-      doneHeader.style.color = "#64748b";
+      doneHeader.style.color = "var(--muted)";
       doneHeader.innerText = "✔️ הושלמו (" + doneTasks.length + ")";
       listEl.appendChild(doneHeader);
 
@@ -2274,7 +2540,7 @@
     div.className = "item " + (data.urgent && !data.completed ? 'urgent ' : '') + (data.completed ? 'done' : '');
     div.innerHTML = `
       <div class="item-left" onclick="toggleItem('tasks', '${data.id}', ${!data.completed})">
-        <input type="checkbox" class="checkbox" ${data.completed ? 'checked' : ''}>
+        <input type="checkbox" class="checkbox" ${data.completed ? 'checked' : ''} onclick="event.stopPropagation(); toggleItem('tasks', '${data.id}', this.checked)">
         <div class="item-main">
           <span class="item-text">${escapeHtml(data.title)}</span>
           <div class="meta-row">
@@ -2398,6 +2664,7 @@
     manualCategoryChosen['shop'] = false;
     catSelect.value = getDefaultCategoryForList(currentShopList);
     catSelect.classList.remove('auto-matched');
+    input.focus();
   }
 
   function clearCompletedShopping() {
@@ -2551,6 +2818,7 @@
       document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
       document.getElementById('nav-' + t).classList.toggle('active', t === tab);
     });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function openProfileModal() { document.getElementById('profile-modal').classList.remove('hidden'); }
