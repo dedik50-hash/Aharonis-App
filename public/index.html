@@ -6,7 +6,7 @@
   <title>הרשימה והמתכונים של משפחת אהרוני-מרלנג'ון</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#0d4f4a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,29 +20,30 @@
 
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --primary-soft: #e6f4f1;
-      --accent: #0284c7;
-      --bg: #f6f4ef;
-      --card: #ffffff;
-      --card-subtle: #faf9f6;
-      --text: #1c242b;
-      --muted: #5c6873;
-      --border: #e6e2d8;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --tile-unsel-bg: #fee2e2;
-      --tile-unsel-border: #fca5a5;
-      --tile-unsel-text: #991b1b;
-      --tile-checked-bg: #e2e8f0;
-      --tile-checked-border: #cbd5e1;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --accent: #38bdf8;
+      --bg: #141920;
+      --card: #1e2530;
+      --card-subtle: #252e3c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #303b4c;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --tile-unsel-bg: #991b1b;
+      --tile-unsel-bg-hover: #b91c1c;
+      --tile-unsel-border: #dc2626;
+      --tile-unsel-text: #ffffff;
+      --tile-checked-bg: rgba(30, 37, 48, 0.65);
+      --tile-checked-border: #334155;
       --tile-checked-text: #64748b;
       --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 18px;
-      --shadow-sm: 0 1px 3px rgba(28, 36, 43, 0.05);
-      --shadow-md: 0 6px 18px rgba(28, 36, 43, 0.07);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.22);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.32);
     }
 
     * {
@@ -61,7 +62,7 @@
     }
 
     header {
-      background: linear-gradient(135deg, #0f766e 0%, #149186 100%);
+      background: linear-gradient(135deg, #0d4f4a 0%, #115e59 100%);
       color: #ffffff;
       padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
       display: flex;
@@ -71,7 +72,8 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 3px 12px rgba(15, 118, 110, 0.18);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
     header h1 {
@@ -91,9 +93,9 @@
 
     .profile-btn {
       font-size: 0.78rem;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
@@ -101,11 +103,12 @@
       white-space: nowrap;
       transition: background-color 0.15s ease;
     }
-    .profile-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .profile-btn:hover { background: rgba(255, 255, 255, 0.24); }
 
     .sync-pill {
       font-size: 0.72rem;
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.25);
+      color: #e2e8f0;
       padding: 5px 9px;
       border-radius: 999px;
       white-space: nowrap;
@@ -115,7 +118,7 @@
     .container {
       max-width: 900px;
       margin: 0 auto;
-      padding: 16px 14px 20px;
+      padding: 16px 12px 20px;
     }
 
     .chips-row {
@@ -141,12 +144,12 @@
       box-shadow: var(--shadow-sm);
       transition: all 0.15s ease;
     }
-    .chip:hover { border-color: #cbd5e1; }
+    .chip:hover { border-color: #475569; }
     .chip.active {
       background: var(--primary);
-      color: #ffffff;
+      color: #0b1917;
       border-color: var(--primary);
-      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22);
+      box-shadow: 0 2px 10px rgba(20, 184, 166, 0.3);
     }
 
     .assignee-picker {
@@ -163,7 +166,7 @@
     }
     .pick-chip {
       background: var(--card-subtle);
-      border: 1px solid #d6d3c9;
+      border: 1px solid var(--border);
       color: var(--text);
       padding: 6px 13px;
       border-radius: 999px;
@@ -175,13 +178,13 @@
     }
     .pick-chip.selected {
       background: var(--accent);
-      color: #ffffff;
+      color: #0c1926;
       border-color: var(--accent);
     }
 
     .input-card {
       background: var(--card);
-      padding: 15px;
+      padding: 14px;
       border-radius: var(--radius-lg);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-md);
@@ -235,7 +238,7 @@
 
     input, select, textarea {
       padding: 11px 13px;
-      border: 1px solid #d6d3c9;
+      border: 1px solid var(--border);
       border-radius: 12px;
       font-size: 0.95rem;
       outline: none;
@@ -244,38 +247,41 @@
       width: 100%;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
+    input::placeholder, textarea::placeholder {
+      color: var(--muted);
+    }
     input:focus, select:focus, textarea:focus {
       border-color: var(--primary);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+      background: #2b3545;
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
     }
     select.auto-matched {
       border-color: var(--primary);
-      background: var(--primary-soft);
+      background: #1b3438;
     }
 
     .grow { flex: 1; min-width: 150px; }
-    .qty-input { width: 98px; }
+    .qty-input { width: 92px; }
 
     button.btn-primary {
       background: var(--primary);
-      color: #ffffff;
+      color: #091e1c;
       border: none;
       border-radius: 12px;
       padding: 11px 18px;
       font-size: 0.95rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       transition: transform 0.12s ease, background-color 0.15s ease;
-      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.2);
+      box-shadow: 0 2px 8px rgba(20, 184, 166, 0.25);
     }
-    button.btn-primary:hover { background: var(--primary-hover); }
+    button.btn-primary:hover { background: var(--primary-hover); color: #ffffff; }
     button.btn-primary:active { transform: scale(0.97); }
 
     button.btn-secondary {
-      background: #ece9e0;
+      background: var(--card-subtle);
       color: var(--text);
-      border: none;
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 11px 14px;
       font-size: 0.92rem;
@@ -283,11 +289,11 @@
       cursor: pointer;
       transition: background-color 0.15s ease;
     }
-    button.btn-secondary:hover { background: #e1ddd2; }
+    button.btn-secondary:hover { background: #313c4e; }
 
     .import-btn-label {
-      background: #e0f2fe;
-      color: #0369a1;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
       padding: 10px 12px;
       border-radius: 12px;
       font-size: 0.86rem;
@@ -296,12 +302,12 @@
       text-align: center;
       flex: 1;
       min-width: 130px;
-      border: 1px solid #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.3);
     }
     .import-btn-label.file-btn {
       background: var(--primary-soft);
-      color: var(--primary);
-      border-color: #99f6e4;
+      color: #5eead4;
+      border-color: rgba(20, 184, 166, 0.35);
     }
 
     .section-header {
@@ -315,7 +321,7 @@
       font-size: 0.9rem;
       font-weight: 800;
       color: var(--primary);
-      margin: 16px 4px 8px;
+      margin: 16px 2px 8px;
       padding-bottom: 4px;
       border-bottom: 1.5px solid var(--border);
       display: flex;
@@ -326,8 +332,8 @@
 
     .clear-btn {
       background: var(--danger-soft);
-      color: #b91c1c;
-      border: 1px solid #fecaca;
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
       padding: 6px 12px;
       border-radius: 9px;
       font-size: 0.8rem;
@@ -341,51 +347,51 @@
       gap: 8px;
     }
 
-    /* רשת 3 אריחים בכל שורה לתצוגת קניות */
+    /* רשת 4 אריחים קטנים בכל שורה */
     .shop-tiles-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
       margin-bottom: 10px;
     }
 
     .shop-tile {
       border-radius: var(--radius-md);
-      padding: 10px 9px 8px;
+      padding: 7px 5px 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
-      min-height: 92px;
+      gap: 5px;
+      min-height: 76px;
       cursor: pointer;
       user-select: none;
       transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
     }
     .shop-tile:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
-    /* אריח שלא סומן - רקע אדום */
+    /* אריח שלא סומן - אדום כהה ועמוק */
     .shop-tile.unselected {
-      background: var(--tile-unsel-bg);
+      background: linear-gradient(160deg, #a31d1d 0%, var(--tile-unsel-bg) 100%);
       border: 1.5px solid var(--tile-unsel-border);
       color: var(--tile-unsel-text);
-      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.1);
+      box-shadow: 0 3px 8px rgba(153, 27, 27, 0.38);
     }
     .shop-tile.unselected:hover {
-      background: #fecaca;
+      background: var(--tile-unsel-bg-hover);
       border-color: #f87171;
     }
 
-    /* אריח אחרי לחיצה (מסומן) - מאופר */
+    /* אריח אחרי לחיצה (מסומן) - מאופר וכהה */
     .shop-tile.checked-frosted {
-      background: linear-gradient(145deg, rgba(226, 232, 240, 0.86) 0%, rgba(241, 245, 249, 0.78) 100%);
+      background: var(--tile-checked-bg);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      border: 1.5px dashed var(--tile-checked-border);
+      border: 1px dashed var(--tile-checked-border);
       color: var(--tile-checked-text);
-      opacity: 0.78;
-      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+      opacity: 0.65;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
     }
     .shop-tile.checked-frosted .tile-name {
       text-decoration: line-through;
@@ -397,24 +403,24 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 4px;
+      gap: 3px;
       flex: 1;
       justify-content: center;
     }
 
     .tile-name {
-      font-size: 0.92rem;
+      font-size: 0.82rem;
       font-weight: 800;
-      line-height: 1.25;
+      line-height: 1.2;
       word-break: break-word;
     }
 
     .tile-qty {
-      font-size: 0.74rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(0, 0, 0, 0.24);
       color: inherit;
     }
 
@@ -423,22 +429,22 @@
       justify-content: center;
       align-items: center;
       gap: 2px;
-      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
       padding-top: 4px;
     }
 
     .tile-action-btn {
-      background: rgba(255, 255, 255, 0.55);
+      background: rgba(0, 0, 0, 0.22);
       border: none;
-      border-radius: 7px;
-      padding: 3px 6px;
-      font-size: 0.78rem;
+      border-radius: 6px;
+      padding: 2px 5px;
+      font-size: 0.72rem;
       cursor: pointer;
       color: inherit;
       line-height: 1;
     }
     .tile-action-btn:hover {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(0, 0, 0, 0.42);
     }
 
     .item {
@@ -453,10 +459,10 @@
       border-right: 4px solid transparent;
       transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
     }
-    .item:hover { border-color: #d6d3c9; }
+    .item:hover { border-color: #475569; }
     .item.urgent { border-right-color: var(--danger); }
     .item.done {
-      opacity: 0.65;
+      opacity: 0.55;
       background: var(--card-subtle);
     }
     .item.done .item-text {
@@ -509,9 +515,9 @@
       border-radius: 999px;
       font-weight: 700;
     }
-    .badge-person { background: #e0f2fe; color: #0369a1; }
-    .badge-urgent { background: #fee2e2; color: #b91c1c; }
-    .badge-date { background: #f1f5f9; color: #475569; }
+    .badge-person { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .badge-urgent { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .badge-date { background: var(--card-subtle); color: var(--muted); }
 
     .actions {
       display: flex;
@@ -528,20 +534,36 @@
       color: var(--muted);
       transition: background-color 0.15s ease;
     }
-    .icon-btn:hover { background: #f3f1eb; }
-    .wa-btn { color: #15803d; }
-    .wa-btn:hover { background: #dcfce7; }
-    .del-btn { color: var(--danger); }
+    .icon-btn:hover { background: var(--card-subtle); }
+    .wa-btn { color: #4ade80; }
+    .wa-btn:hover { background: rgba(74, 222, 128, 0.14); }
+    .del-btn { color: #f87171; }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(0, 0, 0, 0.68);
       z-index: 60;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--card) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .user-choice {
+      background: var(--card-subtle) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--border) !important;
+    }
+    .user-choice:hover {
+      border-color: var(--primary) !important;
     }
 
     .fav-grid {
@@ -570,8 +592,8 @@
     .fav-cat { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
     .fav-add {
       background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #b8e4dc;
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.35);
       padding: 8px;
       border-radius: 10px;
       font-weight: 700;
@@ -579,7 +601,7 @@
       cursor: pointer;
       width: 100%;
     }
-    .fav-add:hover { background: #d3ede8; }
+    .fav-add:hover { background: rgba(20, 184, 166, 0.26); }
 
     .recipe-accordion-cat {
       background: var(--card);
@@ -601,7 +623,7 @@
       cursor: pointer;
       user-select: none;
     }
-    .recipe-accordion-header:hover { background: #f3f1eb; }
+    .recipe-accordion-header:hover { background: #2d3748; }
     .recipe-accordion-body {
       padding: 12px;
       display: flex;
@@ -621,15 +643,15 @@
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     .recipe-card:hover {
-      background: #ffffff;
+      background: #2f3b4d;
       border-color: var(--primary);
     }
     .recipe-card-title { font-size: 1rem; font-weight: 700; color: var(--text); }
 
     .recipe-open-btn {
       background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #99e2d6;
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.35);
       width: 36px;
       height: 36px;
       border-radius: 10px;
@@ -688,7 +710,7 @@
     .fullscreen-cat-badge {
       display: inline-block;
       background: var(--primary-soft);
-      color: var(--primary);
+      color: #5eead4;
       font-size: 0.82rem;
       font-weight: 700;
       padding: 4px 11px;
@@ -743,8 +765,8 @@
       gap: 10px;
     }
     .meal-day-card.shabbat-highlight {
-      border-color: #14b8a6;
-      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.1);
+      border-color: var(--primary);
+      box-shadow: 0 3px 12px rgba(20, 184, 166, 0.16);
     }
     .meal-day-title {
       font-weight: 800;
@@ -782,12 +804,12 @@
       align-items: center;
       gap: 6px;
       background: var(--card);
-      border: 1px solid #d6d3c9;
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 6px 8px;
       flex-wrap: wrap;
     }
-    .dish-row.unchecked { opacity: 0.65; }
+    .dish-row.unchecked { opacity: 0.55; }
     .dish-name-input {
       flex: 1;
       min-width: 130px;
@@ -808,8 +830,8 @@
       background: var(--card-subtle);
     }
     .mini-add-btn {
-      background: #e0f2fe;
-      color: #0369a1;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
       border: none;
       padding: 5px 10px;
       border-radius: 8px;
@@ -819,7 +841,7 @@
     }
     .meal-shop-btn {
       background: var(--primary-soft);
-      color: var(--primary);
+      color: #5eead4;
       border: none;
       padding: 5px 10px;
       border-radius: 8px;
@@ -870,8 +892,8 @@
       text-align: right;
     }
     .school-table th {
-      background: var(--primary-soft);
-      color: var(--primary);
+      background: #18363a;
+      color: #5eead4;
       font-weight: 800;
       position: sticky;
       top: 0;
@@ -897,12 +919,13 @@
       padding: 6px 8px;
       font-size: 0.84rem;
       border-radius: 8px;
-      border: 1px solid #d6d3c9;
-      background: #ffffff;
+      border: 1px solid var(--border);
+      background: #161c24;
+      color: var(--text);
     }
     .school-add-btn {
       background: var(--primary-soft);
-      color: var(--primary);
+      color: #5eead4;
       border: none;
       border-radius: 8px;
       padding: 5px 8px;
@@ -917,13 +940,13 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
+      background: rgba(24, 30, 39, 0.96);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: flex;
       padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
       z-index: 30;
-      box-shadow: 0 -4px 16px rgba(28, 36, 43, 0.06);
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.4);
     }
     .nav-item {
       flex: 1;
@@ -942,7 +965,7 @@
     }
     .nav-item span.icon { font-size: 1.18rem; line-height: 1.1; }
     .nav-item.active {
-      color: var(--primary);
+      color: #5eead4;
       background: var(--primary-soft);
     }
 
@@ -967,7 +990,7 @@
       background: var(--card-subtle);
       padding: 8px 11px;
       border-radius: 10px;
-      border: 1px solid #d6d3c9;
+      border: 1px solid var(--border);
       user-select: none;
     }
   </style>
@@ -1031,7 +1054,7 @@
 </div>
 
 <div class="modal-backdrop hidden" id="edit-task-modal" onclick="if(event.target===this) closeEditTaskModal()">
-  <div class="modal-card" style="background:white; border-radius:18px; padding:20px; width:100%; max-width:400px; margin:auto; display:flex; flex-direction:column; gap:12px;">
+  <div class="modal-card" style="border-radius:18px; padding:20px; width:100%; max-width:400px; margin:auto; display:flex; flex-direction:column; gap:12px;">
     <div style="font-size:1.08rem; font-weight:700; color:var(--primary);">✏️ עריכת משימה</div>
     <input type="text" id="edit-task-title" placeholder="שם המשימה" onkeydown="if(event.key==='Enter') saveEditedTask()">
     <div class="assignee-picker" id="edit-task-assignee-picker">
@@ -1058,7 +1081,7 @@
 </div>
 
 <div class="modal-backdrop hidden" id="edit-cat-modal" onclick="if(event.target===this) closeEditCategoryModal()">
-  <div class="modal-card" style="background:white; border-radius:18px; padding:20px; width:100%; max-width:360px; margin:auto;">
+  <div class="modal-card" style="border-radius:18px; padding:20px; width:100%; max-width:360px; margin:auto;">
     <div style="font-size:1.08rem; font-weight:700; margin-bottom:4px;">🏷️ שינוי קטגוריה לפריט</div>
     <div id="edit-cat-item-name" style="font-size:0.9rem; color:var(--muted); margin-bottom:6px;"></div>
     <div style="font-size:0.78rem; color:var(--primary); margin-bottom:12px;">💡 הבחירה תישמר בזיכרון המשפחתי לפעמים הבאות</div>
@@ -1071,16 +1094,16 @@
 </div>
 
 <div class="modal-backdrop hidden" id="profile-modal" onclick="if(event.target===this) closeProfileModal()">
-  <div class="modal-card" style="background:white; border-radius:18px; padding:20px; width:100%; max-width:360px; margin:auto;">
+  <div class="modal-card" style="border-radius:18px; padding:20px; width:100%; max-width:360px; margin:auto;">
     <div style="font-size:1.1rem; font-weight:700; margin-bottom:6px;">מי משתמש במכשיר הזה?</div>
     <div style="font-size:0.85rem; color:var(--muted); margin-bottom:16px;">הגדרת משתמש לתצוגת משימות</div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('עודד')">עודד</button>
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('מיה')">מיה</button>
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('טליה')">טליה</button>
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('דוד')">דוד</button>
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('יאיר')">יאיר</button>
-      <button class="user-choice" style="padding:12px; border-radius:12px; border:1px solid var(--border); background:#faf9f6; font-weight:700; cursor:pointer;" onclick="selectUserProfile('')">ללא סינון</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; font-weight:700; cursor:pointer;" onclick="selectUserProfile('עודד')">עודד</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; font-weight:700; cursor:pointer;" onclick="selectUserProfile('מיה')">מיה</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; font-weight:700; cursor:pointer;" onclick="selectUserProfile('טליה')">טליה</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; font-weight:700; cursor:pointer;" onclick="selectUserProfile('דוד')">דוד</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; font-weight:700; cursor:pointer;" onclick="selectUserProfile('יאיר')">יאיר</button>
+      <button class="user-choice" style="padding:12px; border-radius:12px; font-weight:700; cursor:pointer;" onclick="selectUserProfile('')">ללא סינון</button>
     </div>
     <button class="btn-primary" style="width:100%;" onclick="closeProfileModal()">סגור</button>
   </div>
@@ -1719,7 +1742,7 @@
   function ensureDraftSlot(dayKey, slotKey) {
     const k = getSlotKey(dayKey, slotKey);
     if (!draftMealsBySlot[k]) {
-      draftMealsBySlot[k] = extractDishesFromDoc(mealPlanData[dayKey], slotKey);
+      draftMealsBySlot[k] = extractDishesFromDoc(mealPlanData[day.key], slotKey);
     }
     return draftMealsBySlot[k];
   }
@@ -2955,7 +2978,7 @@
     return div.innerHTML;
   }
   function escapeAttr(text) {
-    return (text || "").replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    return (text || "").replace(/'/g, "\\'").replace(/"/g, '"');
   }
 </script>
 </body>
