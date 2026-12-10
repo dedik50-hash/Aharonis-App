@@ -32,12 +32,10 @@
       --border: #303b4c;
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.16);
-      --tile-unsel-bg: #991b1b;
-      --tile-unsel-bg-hover: #b91c1c;
-      --tile-unsel-border: #dc2626;
-      --tile-unsel-text: #ffffff;
+      --tile-unsel-bg: #7a3136;
+      --tile-unsel-bg-hover: #8f3b40;
+      --tile-unsel-text: #f8fafc;
       --tile-checked-bg: rgba(30, 37, 48, 0.65);
-      --tile-checked-border: #334155;
       --tile-checked-text: #64748b;
       --radius-sm: 10px;
       --radius-md: 12px;
@@ -356,7 +354,8 @@
     }
 
     .shop-tile {
-      border-radius: var(--radius-md);
+      border-radius: 6px;
+      border: none;
       padding: 7px 5px 6px;
       display: flex;
       flex-direction: column;
@@ -365,30 +364,27 @@
       min-height: 76px;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+      transition: transform 0.12s ease, background-color 0.16s ease, opacity 0.16s ease;
     }
     .shop-tile:active {
       transform: scale(0.96);
     }
 
-    /* אריח שלא סומן - אדום כהה ועמוק */
+    /* אריח שלא סומן - אדום מעומעם ללא מסגרת */
     .shop-tile.unselected {
-      background: linear-gradient(160deg, #a31d1d 0%, var(--tile-unsel-bg) 100%);
-      border: 1.5px solid var(--tile-unsel-border);
+      background: var(--tile-unsel-bg);
       color: var(--tile-unsel-text);
-      box-shadow: 0 3px 8px rgba(153, 27, 27, 0.38);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
     }
     .shop-tile.unselected:hover {
       background: var(--tile-unsel-bg-hover);
-      border-color: #f87171;
     }
 
-    /* אריח אחרי לחיצה (מסומן) - מאופר וכהה */
+    /* אריח אחרי לחיצה (מסומן) - מאופר וכהה ללא מסגרת */
     .shop-tile.checked-frosted {
       background: var(--tile-checked-bg);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      border: 1px dashed var(--tile-checked-border);
       color: var(--tile-checked-text);
       opacity: 0.65;
       box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
@@ -420,7 +416,7 @@
       font-weight: 700;
       padding: 1px 6px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.24);
+      background: rgba(0, 0, 0, 0.22);
       color: inherit;
     }
 
@@ -429,14 +425,14 @@
       justify-content: center;
       align-items: center;
       gap: 2px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
       padding-top: 4px;
     }
 
     .tile-action-btn {
       background: rgba(0, 0, 0, 0.22);
       border: none;
-      border-radius: 6px;
+      border-radius: 4px;
       padding: 2px 5px;
       font-size: 0.72rem;
       cursor: pointer;
