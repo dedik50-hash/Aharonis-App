@@ -1326,29 +1326,6 @@
     if (task.reminder_at) lines.push(`⏰ תזכורת: ${formatReminderBadge(task.reminder_at)}`);
     window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
   }
-  function addTaskToCalendar(taskId) {
-    const task = allTasks.find(t => t.id === taskId); if (!task || !task.reminder_at) return;
-    let names = getTaskAssignees(task);
-    if (names.includes("כולם")) names = ["עודד", "מיה", "טליה", "דוד", "יאיר"];
-    const emails = names.map(name => {
-      const key = "aharoni_email_" + name;
-      let email = localStorage.getItem(key);
-      if (!email) {
-        email = (prompt("כתובת Gmail של " + name + " (נשמרת רק במכשיר הזה)") || "").trim();
-        if (email.includes("@")) localStorage.setItem(key, email); else email = "";
-      }
-      return email;
-    }).filter(Boolean);
-    const start = task.reminder_at.toDate();
-    const stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
-    const url = "https://calendar.google.com/calendar/render?action=TEMPLATE"
-      + "&text=" + encodeURIComponent("⏰ " + task.title)
-      + "&dates=" + stamp(start) + "/" + stamp(new Date(start.getTime() + 15 * 60000))
-      + "&add=" + encodeURIComponent(emails.join(","));
-    const link = document.createElement("a");
-    link.href = url; link.target = "_blank"; link.rel = "noopener";
-    link.click();
-  }
   function getTaskAssignees(task) {
     if (Array.isArray(task.assignees) && task.assignees.length > 0) return task.assignees;
     if (typeof task.assigned_to === "string" && task.assigned_to.trim()) return task.assigned_to.split(',').map(s => s.trim()).filter(Boolean);
@@ -1402,7 +1379,6 @@
       </div>
       <div class="actions">
         <button class="icon-btn" onclick="openEditTaskModal('${data.id}')">✏️</button>
-        ${data.reminder_at ? `<button class="icon-btn" onclick="addTaskToCalendar('${data.id}')" title="הוסף ליומן">📅</button>` : ''}
         <button class="icon-btn wa-btn" onclick="sendTaskToWhatsApp('${data.id}')">📲</button>
         <button class="icon-btn del-btn" onclick="deleteItem('tasks', '${data.id}')">✕</button>
       </div>
