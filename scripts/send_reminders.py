@@ -2,137 +2,62 @@ import json
 import os
 import smtplib
 from datetime import datetime, timezone
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
+from email.message import EmailMessage
+
 import firebase_admin
 from firebase_admin import credentials, firestore
 
-cred_raw = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip()
-if not cred_raw:
-    raise RuntimeError("Missing FIREBASE_SERVICE_ACCOUNT environment variable")
+FAMILY_ID = "aharoni_family_main"
 
-cred_dict = json.loads(cred_raw)
-if not firebase_admin._apps:
-    firebase_admin.initialize_app(credentials.Certificate(cred_dict))
+# {"עודד": "a@gmail.com", "מיה": "b@gmail.com", ...}
+EMAILS = json.loads(os.environ["FAMILY_EMAILS"])
+
+cred = credentials.Certificate(json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"]))
+firebase_admin.initialize_app(cred)
 db = firestore.client()
 
-SMTP_EMAIL = os.environ.get("GMAIL_USER", "").strip()
-SMTP_PASSWORD = os.environ.get("GMAIL_APP_PASS", "").strip()
 
-# מלא כאן כתובות מייל של אחראים אם משתמשים ב-assignees מהממשק
-ASSIGNEE_EMAILS = {
-    # "עודד": "email@example.com",
-    # "מיה": "email@example.com",
-    # "טליה": "email@example.com",
-    # "דוד": "email@example.com",
-    # "יאיר": "email@example.com",
-}
-
-
-def parse_dt(value):
-    if value is None:
-        return None
-    if isinstance(value, datetime):
-        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
-    if hasattr(value, "to_datetime"):
-        dt = value.to_datetime()
-        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
-    if isinstance(value, str):
-        raw = value.strip()
-        if not raw:
-            return None
-        normalized = raw.replace("Z", "+00:00")
-        try:
-            dt = datetime.fromisoformat(normalized)
-            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
-        except ValueError:
-            return None
-    return None
-
-
-def send_email(to_email: str, assignee_name: str, task_title: str, due_date: str = ""):
-    msg = MIMEMultipart()
-    msg["From"] = f"אהרוני - מרלנג'ון <{SMTP_EMAIL}>"
-    msg["To"] = to_email
-    msg["Subject"] = f"תזכורת למשימה: {task_title}"
-
-    greeting = f"היי {assignee_name}," if assignee_name else "היי,"
-    lines = [greeting, "", f"תזכורת למשימה: {task_title}"]
-    if due_date:
-        lines.append(f"תאריך יעד: {due_date}")
-    lines.append("https://aharoni-s-list.web.app/")
-
-    msg.attach(MIMEText("\n".join(lines), "plain", "utf-8"))
-
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as server:
-        server.login(SMTP_EMAIL, SMTP_PASSWORD)
-        server.send_message(msg)
+def recipients(task):
+    names = task.get("assignees") or ["כולם"]
+    if "כולם" in names:
+        names = list(EMAILS)
+    missing = [n for n in names if n not in EMAILS]
+    if missing:
+        print("No email configured for:", missing)
+    return sorted({EMAILS[n] for n in names if n in EMAILS})
 
 
 def main():
-    if not SMTP_EMAIL or not SMTP_PASSWORD:
-        raise RuntimeError("Missing GMAIL_USER or GMAIL_APP_PASS environment variable")
+    now = datetime.now(timezone.utc)
+    tasks = db.collection("families").document(FAMILY_ID).collection("tasks")
+    due = []
+    for doc in tasks.where("reminder_sent", "==", False).stream():
+        task = doc.to_dict()
+        when = task.get("reminder_at")
+        if when and when <= now and not task.get("completed"):
+            due.append((doc.reference, task))
 
-    now_utc = datetime.now(timezone.utc)
-    tasks_ref = (
-        db.collection("families")
-        .document("aharoni_family_main")
-        .collection("tasks")
-    )
+    print("Reminders due:", len(due))
+    if not due:
+        return
 
-    for doc in tasks_ref.stream():
-        data = doc.to_dict() or {}
-        if data.get("completed") is True:
-            continue
-
-        title = (data.get("title") or "משימה").strip()
-        due_date = (data.get("due_date") or "").strip()
-        reminder_obj = data.get("reminder")
-        legacy_mode = isinstance(reminder_obj, dict) and "remindAt" in reminder_obj
-
-        if legacy_mode:
-            if reminder_obj.get("sent") is True:
+    user = os.environ["GMAIL_USER"]
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+        smtp.login(user, os.environ["GMAIL_APP_PASS"])
+        for ref, task in due:
+            to = recipients(task)
+            if not to:
                 continue
-            remind_dt = parse_dt(reminder_obj.get("remindAt"))
-            raw_recipients = [
-                (
-                    (reminder_obj.get("assigneeName") or "").strip(),
-                    (reminder_obj.get("assigneeEmail") or "").strip(),
-                )
-            ]
-        else:
-            if data.get("reminder_sent") is True:
-                continue
-            remind_dt = parse_dt(data.get("reminder_at"))
-            assignees = data.get("assignees") or []
-            if "כולם" in assignees:
-                raw_recipients = list(ASSIGNEE_EMAILS.items())
-            else:
-                raw_recipients = [
-                    (name, ASSIGNEE_EMAILS.get(name, "").strip())
-                    for name in assignees
-                ]
-
-        if not remind_dt or remind_dt > now_utc:
-            continue
-
-        recipients = [(name, email) for name, email in raw_recipients if email]
-        if not recipients:
-            continue
-
-        sent_count = 0
-        for name, email in recipients:
-            try:
-                send_email(email, name, title, due_date)
-                sent_count += 1
-            except Exception as exc:
-                print(f"Failed sending reminder for task {doc.id} to {email}: {exc}")
-
-        if sent_count > 0:
-            if legacy_mode:
-                doc.reference.update({"reminder.sent": True})
-            else:
-                doc.reference.update({"reminder_sent": True})
+            msg = EmailMessage()
+            msg["Subject"] = "⏰ תזכורת: " + " ".join(task.get("title", "").split())
+            msg["From"] = user
+            msg["To"] = ", ".join(to)
+            body = f"המשימה: {task.get('title', '')}"
+            if task.get("due_date"):
+                body += f"\nתאריך יעד: {task['due_date']}"
+            msg.set_content(body)
+            smtp.send_message(msg)
+            ref.update({"reminder_sent": True})
 
 
 if __name__ == "__main__":
