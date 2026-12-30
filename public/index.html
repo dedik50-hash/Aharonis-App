@@ -97,6 +97,7 @@
     .sync-pill {
       font-size: 0.72rem; background: rgba(0, 0, 0, 0.25); color: #e2e8f0;
       padding: 5px 9px; border-radius: 4px; white-space: nowrap; font-weight: 600;
+      cursor: pointer;
     }
 
     .container { max-width: 900px; margin: 0 auto; padding: 16px 12px 20px; }
@@ -314,7 +315,7 @@
   </div>
   <div class="header-actions">
     <button class="profile-btn" id="profile-btn" onclick="openProfileModal()">👤 מי אני?</button>
-    <div class="sync-pill" id="status">מתחבר...</div>
+    <div class="sync-pill" id="status" onclick="retryConnection()" title="לחץ לניסיון חיבור מחדש">מתחבר...</div>
   </div>
 </header>
 
@@ -663,6 +664,7 @@
   let isNewRecipeComposerOpen = false;
   let pendingFocusTarget = null;
   let dataListenersStarted = false;
+  let authRetryTimer = null;
 
   updateProfileUI();
 
@@ -797,18 +799,58 @@
     return canonicalizeCategory(detectCategoryFromText(name) || selectEl.value || getDefaultCategoryForList(currentShopList));
   }
 
-  auth.signInAnonymously().catch((err) => {
-    document.getElementById('status').innerText = "שגיאה: " + (err && err.code ? err.code : "unknown");
-  });
+  function setStatusText(text) {
+    const el = document.getElementById('status');
+    if (el) el.innerText = text;
+  }
+
+  function startAnonymousAuth() {
+    clearTimeout(authRetryTimer);
+    setStatusText("מתחבר...");
+    auth.signInAnonymously().catch((err) => {
+      const code = (err && err.code) || "auth-error";
+      console.error("signInAnonymously failed:", err);
+      setStatusText(`שגיאת כניסה: ${code} (לחץ לניסיון)`);
+      authRetryTimer = setTimeout(() => {
+        if (!auth.currentUser) startAnonymousAuth();
+      }, 15000);
+    });
+  }
+
+  function retryConnection() {
+    dataListenersStarted = false;
+    startAnonymousAuth();
+  }
+
   auth.onAuthStateChanged((user) => {
     if (user) {
-      document.getElementById('status').innerText = "מסונכרן 🟢";
-      if (!dataListenersStarted) { dataListenersStarted = true; listenToData(); }
+      clearTimeout(authRetryTimer);
+      setStatusText("מסונכרן 🟢");
+      if (!dataListenersStarted) {
+        dataListenersStarted = true;
+        listenToData();
+      }
+    } else {
+      startAnonymousAuth();
     }
   });
 
+  window.addEventListener("online", () => {
+    if (!auth.currentUser) startAnonymousAuth();
+  });
+
+  startAnonymousAuth();
+
+  function handleFirestoreError(scope, err) {
+    const code = (err && err.code) || "sync";
+    console.error(`Firestore ${scope} error:`, err);
+    setStatusText(`שגיאת שרת: ${code}`);
+  }
+
   function listenToData() {
-    db.collection("families").doc(familyId).collection("category_memory").onSnapshot((snapshot) => {
+    const famRef = db.collection("families").doc(familyId);
+
+    famRef.collection("category_memory").onSnapshot((snapshot) => {
       const updatedMemory = {};
       snapshot.forEach(docSnap => {
         const d = docSnap.data();
@@ -816,9 +858,9 @@
         if (d.key && canon && categoryIcons[canon]) updatedMemory[d.key] = canon;
       });
       learnedCategoryMemory = updatedMemory;
-    });
+    }, (err) => handleFirestoreError("category_memory", err));
 
-    db.collection("families").doc(familyId).collection("shopping_list").onSnapshot((snapshot) => {
+    famRef.collection("shopping_list").onSnapshot((snapshot) => {
       allShoppingItems = snapshot.docs.map(d => {
         const raw = d.data();
         const isPharm = isPharmacyItem(raw);
@@ -826,10 +868,11 @@
         const listType = isPharm ? "pharm" : (raw.list_type || getListTypeForCategory(canonCat));
         return { id: d.id, ...raw, category: canonCat, list_type: listType };
       });
+      setStatusText("מסונכרן 🟢");
       renderShopping();
-    });
+    }, (err) => handleFirestoreError("shopping_list", err));
 
-    db.collection("families").doc(familyId).collection("favorites").onSnapshot((snapshot) => {
+    famRef.collection("favorites").onSnapshot((snapshot) => {
       allFavorites = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       const favEl = document.getElementById('favorites-list');
       favEl.innerHTML = "";
@@ -859,33 +902,34 @@
         `;
         favEl.appendChild(card);
       });
-    });
+    }, (err) => handleFirestoreError("favorites", err));
 
-    db.collection("families").doc(familyId).collection("recipes").onSnapshot((snapshot) => {
+    famRef.collection("recipes").onSnapshot((snapshot) => {
       allRecipes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       renderRecipesAccordion();
       renderMealPlan();
-    });
+    }, (err) => handleFirestoreError("recipes", err));
 
-    db.collection("families").doc(familyId).collection("meal_plan").onSnapshot((snapshot) => {
+    famRef.collection("meal_plan").onSnapshot((snapshot) => {
       const loaded = {};
       snapshot.forEach(docSnap => { loaded[docSnap.id] = docSnap.data(); });
       mealPlanData = loaded;
       syncDraftMealsFromFirestore();
       renderMealPlan();
-    });
+    }, (err) => handleFirestoreError("meal_plan", err));
 
-    db.collection("families").doc(familyId).collection("school_breakfast").onSnapshot((snapshot) => {
+    famRef.collection("school_breakfast").onSnapshot((snapshot) => {
       const loaded = {};
       snapshot.forEach(docSnap => { loaded[docSnap.id] = docSnap.data(); });
       schoolBreakfastData = loaded;
       renderMealPlan();
-    });
+    }, (err) => handleFirestoreError("school_breakfast", err));
 
-    db.collection("families").doc(familyId).collection("tasks").onSnapshot((snapshot) => {
+    famRef.collection("tasks").onSnapshot((snapshot) => {
       allTasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      setStatusText("מסונכרן 🟢");
       renderTasks();
-    });
+    }, (err) => handleFirestoreError("tasks", err));
   }
 
   function getSlotKey(dayKey, slotKey) { return `${dayKey}__${slotKey}`; }
@@ -1354,14 +1398,14 @@
       reminder_at: reminderDate ? firebase.firestore.Timestamp.fromDate(reminderDate) : null,
       reminder_sent: false,
       urgent: document.getElementById('edit-task-urgent').checked
-    }).then(() => closeEditTaskModal());
+    }).then(() => closeEditTaskModal()).catch(err => handleFirestoreError("update_task", err));
   }
 
   function clearCompletedTasks() {
     const done = allTasks.filter(t => t.completed); if (!done.length) return;
     const batch = db.batch();
     done.forEach(t => batch.delete(db.collection("families").doc(familyId).collection("tasks").doc(t.id)));
-    batch.commit();
+    batch.commit().catch(err => handleFirestoreError("clear_tasks", err));
   }
   function selectShopList(type, el) {
     currentShopList = type;
@@ -1377,21 +1421,23 @@
     const cat = resolveCategoryForSave(name, catSelect, 'shop');
     const targetList = getListTypeForCategory(cat, currentShopList);
     learnItemCategory(name, cat);
-    db.collection("families").doc(familyId).collection("shopping_list").add({ name, qty: qtyInput.value.trim(), category: cat, list_type: targetList, completed: false, created_at: firebase.firestore.FieldValue.serverTimestamp() });
+    db.collection("families").doc(familyId).collection("shopping_list").add({ name, qty: qtyInput.value.trim(), category: cat, list_type: targetList, completed: false, created_at: firebase.firestore.FieldValue.serverTimestamp() })
+      .catch(err => handleFirestoreError("add_shopping", err));
     input.value = ""; qtyInput.value = ""; manualCategoryChosen.shop = false; catSelect.value = getDefaultCategoryForList(currentShopList); input.focus();
   }
   function clearCompletedShopping() {
     const done = allShoppingItems.filter(i => itemMatchesCurrentShopView(i, currentShopList) && i.completed); if (!done.length) return;
     const batch = db.batch();
     done.forEach(i => batch.delete(db.collection("families").doc(familyId).collection("shopping_list").doc(i.id)));
-    batch.commit();
+    batch.commit().catch(err => handleFirestoreError("clear_shopping", err));
   }
   function addFavorite() {
     const input = document.getElementById('fav-input'); const qtyInput = document.getElementById('fav-qty'); const catSelect = document.getElementById('fav-cat');
     const name = input.value.trim(); if (!name) return;
     const cat = resolveCategoryForSave(name, catSelect, 'fav');
     learnItemCategory(name, cat);
-    db.collection("families").doc(familyId).collection("favorites").add({ name, qty: qtyInput.value.trim(), category: cat, created_at: firebase.firestore.FieldValue.serverTimestamp() });
+    db.collection("families").doc(familyId).collection("favorites").add({ name, qty: qtyInput.value.trim(), category: cat, created_at: firebase.firestore.FieldValue.serverTimestamp() })
+      .catch(err => handleFirestoreError("add_fav", err));
     input.value = ""; qtyInput.value = ""; manualCategoryChosen.fav = false;
   }
   function saveAsFavorite(name, qty, category) { db.collection("families").doc(familyId).collection("favorites").add({ name, qty, category: canonicalizeCategory(category), created_at: firebase.firestore.FieldValue.serverTimestamp() }); }
@@ -1440,11 +1486,11 @@
       urgent: document.getElementById('task-urgent').checked,
       completed: false,
       created_at: firebase.firestore.FieldValue.serverTimestamp()
-    });
+    }).catch(err => handleFirestoreError("add_task", err));
     input.value = ""; document.getElementById('task-due').value = ""; document.getElementById('task-reminder').value = ""; document.getElementById('task-urgent').checked = false;
   }
-  function toggleItem(col, id, state) { db.collection("families").doc(familyId).collection(col).doc(id).update({ completed: state }); }
-  function deleteItem(col, id) { db.collection("families").doc(familyId).collection(col).doc(id).delete(); }
+  function toggleItem(col, id, state) { db.collection("families").doc(familyId).collection(col).doc(id).update({ completed: state }).catch(err => handleFirestoreError("toggle", err)); }
+  function deleteItem(col, id) { db.collection("families").doc(familyId).collection(col).doc(id).delete().catch(err => handleFirestoreError("delete", err)); }
   function switchTab(tab) {
     ['shopping', 'favorites', 'recipes', 'meals', 'tasks'].forEach(t => {
       document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
