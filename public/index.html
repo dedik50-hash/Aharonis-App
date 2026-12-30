@@ -197,6 +197,7 @@
       cursor: pointer; user-select: none;
     }
     .shop-tile.unselected { background: var(--tile-unsel-bg); color: var(--tile-unsel-text); }
+    .shop-tile.unselected:hover { background: var(--tile-unsel-bg-hover); }
     .shop-tile.checked-frosted {
       background: var(--tile-checked-bg); color: var(--tile-checked-text); opacity: 0.65;
     }
@@ -664,6 +665,7 @@
   let isNewRecipeComposerOpen = false;
   let pendingFocusTarget = null;
   let dataListenersStarted = false;
+  let isSigningIn = false;
   let authRetryTimer = null;
 
   updateProfileUI();
@@ -805,25 +807,39 @@
   }
 
   function startAnonymousAuth() {
+    if (isSigningIn) return;
+    isSigningIn = true;
     clearTimeout(authRetryTimer);
     setStatusText("מתחבר...");
-    auth.signInAnonymously().catch((err) => {
-      const code = (err && err.code) || "auth-error";
-      console.error("signInAnonymously failed:", err);
-      setStatusText(`שגיאת כניסה: ${code} (לחץ לניסיון)`);
-      authRetryTimer = setTimeout(() => {
-        if (!auth.currentUser) startAnonymousAuth();
-      }, 15000);
-    });
+    auth.signInAnonymously()
+      .catch((err) => {
+        const code = (err && err.code) || "auth-error";
+        console.error("signInAnonymously failed:", err);
+        setStatusText(`שגיאת כניסה: ${code} (לחץ לניסיון)`);
+        authRetryTimer = setTimeout(() => {
+          if (!auth.currentUser) startAnonymousAuth();
+        }, 15000);
+      })
+      .finally(() => {
+        isSigningIn = false;
+      });
   }
 
   function retryConnection() {
     dataListenersStarted = false;
-    startAnonymousAuth();
+    isSigningIn = false;
+    if (auth.currentUser) {
+      dataListenersStarted = true;
+      setStatusText("מסונכרן 🟢");
+      listenToData();
+    } else {
+      startAnonymousAuth();
+    }
   }
 
   auth.onAuthStateChanged((user) => {
     if (user) {
+      isSigningIn = false;
       clearTimeout(authRetryTimer);
       setStatusText("מסונכרן 🟢");
       if (!dataListenersStarted) {
@@ -838,8 +854,6 @@
   window.addEventListener("online", () => {
     if (!auth.currentUser) startAnonymousAuth();
   });
-
-  startAnonymousAuth();
 
   function handleFirestoreError(scope, err) {
     const code = (err && err.code) || "sync";
@@ -1515,7 +1529,14 @@
     if (mineChip) { mineChip.classList.toggle('hidden', !currentUser); mineChip.innerText = currentUser ? `👤 שלי (${currentUser})` : "👤 שלי"; }
   }
   function escapeHtml(text) { const d = document.createElement('div'); d.textContent = text || ""; return d.innerHTML; }
-  function escapeAttr(text) { return (text || "").replace(/'/g, "\\'").replace(/"/g, """); }
+  function escapeAttr(text) {
+    return String(text || "")
+      .replace(/&/g, "&")
+      .replace(/"/g, """)
+      .replace(/'/g, "'")
+      .replace(/</g, "<")
+      .replace(/>/g, ">");
+  }
 </script>
 </body>
 </html>
